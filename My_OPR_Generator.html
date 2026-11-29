@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My OPR Generator</title>
+<style>
+:root{--navy:#17365d;--blue:#245b91;--pale:#eef4fa;--line:#d8e0e8;--ink:#263445}
+*{box-sizing:border-box}body{margin:0;background:#f3f6fa;color:var(--ink);font-family:Arial,"Microsoft YaHei",sans-serif}
+header{background:linear-gradient(120deg,#17365d,#2e679b);color:#fff;padding:22px 18px}
+header h1{margin:0;font-size:22px}header p{margin:7px 0 0;opacity:.9;font-size:13px}
+main{max-width:1180px;margin:22px auto;padding:0 14px;display:grid;grid-template-columns:minmax(320px,1fr) minmax(320px,1fr);gap:18px}
+.panel,.preview-wrap{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px;box-shadow:0 3px 14px #18395b0a}
+h2{font-size:16px;color:var(--navy);margin:0 0 14px;padding-bottom:9px;border-bottom:1px solid var(--line)}
+h3{font-size:14px;color:var(--navy);margin:20px 0 10px}
+label{display:block;font-size:13px;font-weight:600;margin:10px 0 5px}
+input,textarea,select{width:100%;border:1px solid #cbd5df;border-radius:7px;padding:9px 10px;font:inherit;font-size:13px;background:#fff;color:var(--ink)}
+textarea{min-height:76px;resize:vertical}input[type=file]{padding:7px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+button{border:0;border-radius:7px;padding:9px 12px;background:var(--blue);color:#fff;font-weight:600;cursor:pointer}
+button.secondary{background:#e8eef5;color:var(--navy)}button.danger{background:#a63c3c}
+.small{font-size:11px;color:#657487;font-weight:400}
+#preview{background:white;border:1px solid #ccd4dd;min-height:800px;padding:24px;color:#111;font-family:Arial,"Microsoft YaHei",sans-serif}
+.report-head{display:flex;align-items:center;gap:16px;border-bottom:3px solid #17365d;padding-bottom:12px}
+.logo{width:90px;height:90px;object-fit:contain;border:1px dashed #9aa9b8;border-radius:6px;padding:4px;flex:none}
+.school{font-weight:800;font-size:19px;color:#17365d}
+.report-title{text-align:center;font-weight:800;font-size:20px;margin:20px 0 14px}
+.meta{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12px;margin-bottom:16px}
+.meta div{border:1px solid #d7dee6;padding:8px}
+.section{margin:14px 0}.section h4{font-size:13px;background:#eaf0f6;color:#17365d;padding:7px;margin:0 0 7px}
+.section p,.section li{font-size:12px;line-height:1.55;white-space:pre-wrap}
+.photos{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.photos img{width:100%;height:150px;object-fit:cover;border:1px solid #ddd}
+.report-footer{margin-top:20px;border-top:1px solid #aaa;padding-top:10px;font-size:12px}
+@media(max-width:850px){main{grid-template-columns:1fr}#preview{min-height:500px}}
+@media print{body{background:#fff}header,.form-panel,.actions,.preview-wrap>h2{display:none!important}main{display:block;margin:0;padding:0}.preview-wrap{border:0;padding:0;box-shadow:none}#preview{border:0;padding:12mm;min-height:0}.photos img{height:135px;object-fit:cover}}
+</style>
+</head>
+<body>
+<header><h1>📄 OPR Generator</h1><p>Create and customize your own One Page Report</p></header>
+<main>
+<section class="panel form-panel">
+<div class="actions">
+<button onclick="saveDraft()">💾 保存草稿</button>
+<button class="secondary" onclick="loadDraft()">📂 加载草稿</button>
+<button class="danger" onclick="resetForm()">🔄 重置内容</button>
+<button onclick="window.print()">🖨️ 打印 / 导出 PDF</button>
+</div>
+<h2>🎨 字体风格设置</h2>
+<label>选择字体风格</label>
+<select id="fontStyle"><option value='Arial,"Microsoft YaHei",sans-serif'>标准字体</option><option value='"Microsoft YaHei",sans-serif'>微软雅黑</option><option value='"SimSun",serif'>宋体</option><option value='"KaiTi",serif'>楷体</option></select>
+<h2 style="margin-top:20px">📌 学校活动预设</h2>
+<label>选择活动预设</label>
+<select id="preset">
+<option value="">请选择活动（也可自行输入）</option>
+<option>嘉年华书法比赛</option>
+<option>全森中小学书法观摩赛</option>
+<option>全国书艺赛</option>
+<option>道德组一日游</option>
+</select>
+<h2 style="margin-top:20px">🏫 学校与校徽设置</h2>
+<label>上传学校校徽 / 学校 Logo</label><input id="logoInput" type="file" accept="image/*">
+<div class="small">上传学校校徽后，即可显示在报告中。</div>
+<label>学校名称</label><input id="schoolName" value="" placeholder="输入学校名称">
+<h2 style="margin-top:20px">📋 活动信息</h2>
+<label>活动名称</label><input id="activity">
+<div class="grid2"><div><label>日期</label><input id="date" type="date"></div><div><label>时间</label><input id="time" placeholder="例如：8:00 AM – 12:00 PM"></div></div>
+<label>参与人员</label><input id="participants" placeholder="例如：全体教师及四至六年级学生">
+<h2 style="margin-top:20px">🎯 简介、目标与成效</h2>
+<label>活动简介</label><textarea id="intro" placeholder="输入活动简介……"></textarea>
+<label>活动目标（至少3项）</label><textarea id="objectives" placeholder="1.&#10;2.&#10;3."></textarea>
+<label>活动成效（至少3项）</label><textarea id="impact" placeholder="1.&#10;2.&#10;3."></textarea>
+<h2 style="margin-top:20px">🖼️ 活动照片（4张）</h2>
+<div class="grid2"><div><label>照片 1</label><input id="photo1" type="file" accept="image/*"></div><div><label>照片 2</label><input id="photo2" type="file" accept="image/*"></div><div><label>照片 3</label><input id="photo3" type="file" accept="image/*"></div><div><label>照片 4</label><input id="photo4" type="file" accept="image/*"></div></div>
+<h2 style="margin-top:20px">✍️ 汇报教师信息</h2>
+<label>教师姓名</label><input id="teacher">
+<label>教师职位</label><input id="position" placeholder="例如：Guru / Penyelaras Program">
+</section>
+<section class="preview-wrap">
+<h2>报告预览</h2>
+<div id="preview">
+<div class="report-head"><img id="logoPreview" class="logo" alt="School logo" src=""><div><div class="school" id="pSchool">Nama Sekolah</div><div style="font-size:12px;margin-top:5px">ONE PAGE REPORT (OPR)</div></div></div>
+<div class="report-title" id="pActivity">PROGRAM : -</div>
+<div class="meta"><div><b>TARIKH：</b><span id="pDate">-</span></div><div><b>MASA：</b><span id="pTime">-</span></div><div style="grid-column:1/-1"><b>PENGLIBATAN：</b><span id="pParticipants">-</span></div></div>
+<div class="section"><h4>PENGENALAN</h4><p id="pIntro">-</p></div>
+<div class="section"><h4>OBJEKTIF</h4><p id="pObjectives">-</p></div>
+<div class="section"><h4>IMPAK PROGRAM</h4><p id="pImpact">-</p></div>
+<div class="photos"><img id="pPhoto1" alt="照片 1"><img id="pPhoto2" alt="照片 2"><img id="pPhoto3" alt="照片 3"><img id="pPhoto4" alt="照片 4"></div>
+<div class="report-footer"><b>PELAPOR PROGRAM</b><p id="pTeacher">-</p><p id="pPosition">-</p></div>
+</div>
+</section>
+</main>
+<script>
+const ids=['schoolName','activity','date','time','participants','intro','objectives','impact','teacher','position','fontStyle'];
+const $=id=>document.getElementById(id);
+function val(id){return $(id).value.trim()||(id==='schoolName'?'Nama Sekolah':'-')}
+function update(){
+ $('pSchool').textContent=val('schoolName');$('pActivity').textContent='PROGRAM : '+val('activity');
+ $('pDate').textContent=val('date');$('pTime').textContent=val('time');$('pParticipants').textContent=val('participants');
+ $('pIntro').textContent=val('intro');$('pObjectives').textContent=val('objectives');$('pImpact').textContent=val('impact');
+ $('pTeacher').textContent=val('teacher');$('pPosition').textContent=val('position');
+ $('preview').style.fontFamily=$('fontStyle').value;
+}
+ids.forEach(id=>$(id).addEventListener('input',update));
+$('preset').addEventListener('change',()=>{if($('preset').value){$('activity').value=$('preset').value;update()}});
+function imageToPreview(inputId,imgId){$(inputId).addEventListener('change',e=>{const f=e.target.files[0];if(f){const r=new FileReader();r.onload=()=>{$(imgId).src=r.result;update()};r.readAsDataURL(f)}})}
+imageToPreview('logoInput','logoPreview');
+['photo1','photo2','photo3','photo4'].forEach((id,i)=>imageToPreview(id,'pPhoto'+(i+1)));
+function saveDraft(){const data={};ids.forEach(id=>data[id]=$(id).value);data.logo=$('logoPreview').src;['pPhoto1','pPhoto2','pPhoto3','pPhoto4'].forEach(id=>data[id]=$(id).src);localStorage.setItem('myOPRGenerator',JSON.stringify(data));alert('草稿已保存在这台设备的浏览器中。')}
+function loadDraft(){const raw=localStorage.getItem('myOPRGenerator');if(!raw){alert('没有找到已保存的草稿。');return}const d=JSON.parse(raw);ids.forEach(id=>{if(d[id]!==undefined)$(id).value=d[id]});$('logoPreview').src=d.logo||'';['pPhoto1','pPhoto2','pPhoto3','pPhoto4'].forEach(id=>$(id).src=d[id]||'');update();alert('草稿已加载。')}
+function resetForm(){if(!confirm('确定要清空目前填写的内容吗？'))return;ids.forEach(id=>{if(id==='schoolName')$(id).value='';else if(id==='fontStyle')$(id).selectedIndex=0;else $(id).value=''});$('preset').value='';$('logoPreview').src='';['pPhoto1','pPhoto2','pPhoto3','pPhoto4'].forEach(id=>$(id).src='');update()}
+update();
+</script>
+</body></html>
